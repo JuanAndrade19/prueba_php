@@ -5,6 +5,7 @@
         private $pass;
         private $db;
         private $con;
+        private $lastError;
 
         public function __construct() {
             $this->host = 'localhost';
@@ -12,14 +13,10 @@
             $this->pass = '';
             $this->db = 'usuarios';
 
-            $this->con=mysqli_connect($this->host, $this->user, $this->pass, $this->db);
-            if(mysqli_errno($this->con)) {
-                echo "Error al conectar a $this->db" . mysqli_error($this->con);
+            $this->con = mysqli_connect($this->host, $this->user, $this->pass, $this->db);
+            if (mysqli_connect_errno()) {
+                $this->lastError = "Error al conectar a $this->db: " . mysqli_connect_error();
             }
-                else {
-                    echo "Conexión exitosa a la base de datos $this->db";
-                }
-        
         }//Finalizacion del constructor
 
         public function consultaSimple($sql) {
@@ -30,6 +27,13 @@
             return mysqli_query($this->con, $sql);
         }
 
+        public function getLink() {
+            return $this->con;
+        }
+
+        public function getLastError() {
+            return $this->lastError ?? null;
+        }
 
     }//Finalizacion de la clase conexion
 
